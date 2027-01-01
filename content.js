@@ -98,7 +98,7 @@ window.SITE = {
       ["2025", "**Minor in Global Readiness**, completed"],
       ["2024", "**BizSAFE Level 2**"],
       ["2023", "**GCE O Level**, Woodlands Ring Secondary School"],
-      ["In progress", "Certificate in Advanced Engineering Mathematics; Minor in Foreign Languages (Japanese)"],
+      ["In progress", "Certificate in Advanced Engineering Mathematics"],
     ],
   },
 
@@ -275,6 +275,22 @@ window.SITE = {
             ["How I solved it", "I kept trying, and got it working with **only BBQ sticks and wire**."],
             ["Outcome", "It moves, using only household and craft materials."],
             ["What I learnt", "Not everything will be readily available to me, so I learnt to **find alternatives** while keeping the system *reliable and functional*. That’s a big part of being an engineer."],
+          ],
+        },
+        {
+          title: "Fox handphone holder",
+          tag: "Where it all began, Design Award 2021",
+          icon: "prop",
+          summary: "A wooden phone holder shaped like a fox. It won my secondary school’s Design Award and got me into designing and building things.",
+          media: [
+            { image: "media/fox-holder.jpg", caption: "The finished holder, with the LED eye" },
+            { image: "media/projects/fox-sketch.jpg", caption: "My design sketch, and the finished holder from the side" },
+          ],
+          details: [
+            ["How it works", "The head is **retractable**, so it pushes down onto the phone to hold it in place. At the back there’s a small compartment, made to fit things like AirPods."],
+            ["My firsts", "It was the first time I made something out of wood, using machines to carve it. It was also my **first time soldering**, to make the LED in the eye light up."],
+            ["Outcome", "Won the **Design Award 2021**, in recognition of my design journalling."],
+            ["Why it matters to me", "This is where I found out that I’m good at design and technology, and that I enjoy it."],
           ],
         },
       ]},
