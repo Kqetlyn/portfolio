@@ -25,6 +25,14 @@ window.SITE = {
         "I also like travelling, reading, doing arts and crafts, and vibe-coding!",
       ],
     },
+    // The three things to see first. Use project: for a project, or chapter: for a chapter.
+    highlightsTitle: "Short on time? Start with these three",
+    highlights: [
+      { project: "RC plane design", image: "media/projects/rc-plane-final.jpg", line: "Designed, built and flown with my team. **Grade A.**" },
+      { project: "Blind Match", image: "media/projects/blind-match-my-board.jpg", line: "A game made only from logic chips. I led the hardware. **Grade A.**" },
+      { chapter: "experience", title: "SATS internship", image: "media/activities/sats-certificate.jpg", line: "22 weeks in Thailand, where data quality went from about **65% to 85%**." },
+    ],
+
     disciplineTitle: "Why avionics",
     discipline: "Avionics is where **electronics, software and navigation** meet on an aircraft. I chose it because no single subject is enough. Meteorology, navigation, electronics and programming all have to work together, and people’s safety depends on it.",
   },
@@ -64,6 +72,8 @@ window.SITE = {
         { name: "Japanese", proof: "Levels 1 and 2, grade A in both", tags: ["Coursework"] },
       ]},
     ],
+    showMore: "Show more from secondary school",     // the wording on every Show more button
+    showLess: "Show less",
     certificatesTitle: "Certificates",
     certificatesHint: "Select one to enlarge it.",
     certificates: [
@@ -81,7 +91,8 @@ window.SITE = {
         { title: "NASA Space Apps Challenge", by: "Participant, 2026", image: "media/certs/nasa-space-apps.jpg" },
         { title: "Overseas Immersion Program", by: "UEH University, Vietnam, 2024", image: "media/certs/vietnam-immersion.jpg" },
       ]},
-      { group: "Secondary school", list: [
+      // more: true  folds this group away until someone presses Show more
+      { group: "Secondary school", more: true, list: [
         { title: "Top in Design & Technology and Art", by: "Woodlands Ring Secondary School", image: "media/certs/top-dt-art.jpg" },
         { title: "Design Award, handphone holder", by: "Woodlands Ring Secondary School, 2021", image: "media/certs/design-award.jpg" },
         { title: "School Values Award: Responsibility", by: "Woodlands Ring Secondary School", image: "media/certs/school-values.jpg" },
@@ -127,47 +138,6 @@ window.SITE = {
       /* ---------- ACADEMIC ---------- */
       { name: "Academic", list: [
         {
-          title: "DriveSafe Assist",
-          tag: "Group project, Fundamental Electronic & Electrical Skills (FEES)",
-          icon: "chip",
-          summary: "A clip-on bike device that helps delivery riders see, be seen and avoid obstacles in Singapore’s tight, dim pathways.",
-          media: [
-            { image: "media/projects/drivesafe-solution.jpg", caption: "The idea: a smart light for delivery riders" },
-            { image: "media/projects/drivesafe-concept.jpg", caption: "My concept drawing, showing each part and how it fits on a bike" },
-            { image: "media/projects/drivesafe-components.jpg", caption: "Inputs and outputs" },
-            { image: "media/projects/drivesafe-site-visit.jpg", caption: "The kind of narrow, dim paths riders deal with" },
-          ],
-          details: [
-            ["Problem solved", "How might we keep delivery riders safe in dark, crowded areas, and make them easier for pedestrians to notice? We interviewed a delivery rider with over three years of experience to understand the problem."],
-            ["How it works", "A light sensor **switches the light on in the dark**, an ultrasonic sensor **detects obstacles**, and a buzzer **alerts pedestrians**. A push button lets the rider trigger it by hand."],
-            ["Tech stack", "Arduino, light-dependent resistor (LDR), ultrasonic sensor, servo motor, LED, buzzer, push button"],
-            ["My role", "Helped come up with the idea, **troubleshoot the Arduino**, build the draft prototype, and make the slides and video."],
-            ["Issue faced", "Everyone had different ideas, and we struggled to merge them into one good project."],
-            ["How I solved it", "I **drew the idea with all its components**, so we could discuss the same thing. Communicating better and focusing on safety and simplicity brought us to an agreement."],
-            ["Outcome", "A simple, low-cost safety concept with a draft prototype, designed around what a real rider told us and the paths we saw."],
-          ],
-        },
-        {
-          title: "Blind Match",
-          tag: "Group project, Applied Digital Electronics (ADEL)",
-          icon: "pad",
-          summary: "A blackjack-style game built entirely from logic chips, with no microcontroller. I led the group in building the hardware.",
-          media: [
-            { image: "media/projects/blind-match-my-board.jpg", caption: "My board, the dealer, showing a target of 12" },
-            { image: "media/projects/blind-match-boards.jpg", caption: "All three boards wired together" },
-            { image: "media/projects/blind-match-tina.jpg", caption: "The dealer circuit, simulated in TINA" },
-          ],
-          details: [
-            ["Problem solved", "Build a working game within a limited number of chips, showing how randomness, decisions, arithmetic and comparison work in digital logic."],
-            ["How to play", "The dealer board picks a target from 10 to 15. You choose whether to add a **hidden dice value** to your total. Match the target exactly to win, but go over it and you’re out."],
-            ["Tech stack", "TINA circuit simulation, 74-series logic (counters, registers, adders, a comparator and gates), 7-segment displays, breadboards"],
-            ["My role", "**Led the group in building the hardware.** I built the dealer board, then combined and troubleshot all three boards in TINA. I also listened to everyone’s ideas, and we used mine with parts drawn from theirs."],
-            ["Issues faced", "Showing the player’s total on a 7-segment display would have **gone over our chip limit**. The automatic reset after a win also didn’t work, and we had wrong connections and faulty wiring along the way."],
-            ["How we solved it", "We showed the total in **binary on four LEDs** instead, and added a manual reset switch. My group relied on me to trace the wiring faults and correct them."],
-            ["Outcome", "**Grade A** in Applied Digital Electronics."],
-          ],
-        },
-        {
           title: "RC plane design",
           tag: "Group project, Aerial System Design and Integration (ASDI)",
           icon: "plane",
@@ -194,6 +164,47 @@ window.SITE = {
             ["Issues faced", "The plane **stalled** because the battery sat too close to the middle. It also leaned to one side, and the control rods were the wrong length. Under time pressure, we made some rushed building decisions that not everyone agreed with."],
             ["How we solved it", "We **moved the battery to the nose** to bring the centre of gravity forward, reinforced the weak side with thicker balsa, turned the rudder servo and trimmed the control rods. We also agreed to talk calmly and decide together before building."],
             ["Outcome", "It took off, flew and landed in our final test, and I got a **Grade A** in the module."],
+          ],
+        },
+        {
+          title: "Blind Match",
+          tag: "Group project, Applied Digital Electronics (ADEL)",
+          icon: "pad",
+          summary: "A blackjack-style game built entirely from logic chips, with no microcontroller. I led the group in building the hardware.",
+          media: [
+            { image: "media/projects/blind-match-my-board.jpg", caption: "My board, the dealer, showing a target of 12" },
+            { image: "media/projects/blind-match-boards.jpg", caption: "All three boards wired together" },
+            { image: "media/projects/blind-match-tina.jpg", caption: "The dealer circuit, simulated in TINA" },
+          ],
+          details: [
+            ["Problem solved", "Build a working game within a limited number of chips, showing how randomness, decisions, arithmetic and comparison work in digital logic."],
+            ["How to play", "The dealer board picks a target from 10 to 15. You choose whether to add a **hidden dice value** to your total. Match the target exactly to win, but go over it and you’re out."],
+            ["Tech stack", "TINA circuit simulation, 74-series logic (counters, registers, adders, a comparator and gates), 7-segment displays, breadboards"],
+            ["My role", "**Led the group in building the hardware.** I built the dealer board, then combined and troubleshot all three boards in TINA. I also listened to everyone’s ideas, and we used mine with parts drawn from theirs."],
+            ["Issues faced", "Showing the player’s total on a 7-segment display would have **gone over our chip limit**. The automatic reset after a win also didn’t work, and we had wrong connections and faulty wiring along the way."],
+            ["How we solved it", "We showed the total in **binary on four LEDs** instead, and added a manual reset switch. My group relied on me to trace the wiring faults and correct them."],
+            ["Outcome", "**Grade A** in Applied Digital Electronics."],
+          ],
+        },
+        {
+          title: "DriveSafe Assist",
+          tag: "Group project, Fundamental Electronic & Electrical Skills (FEES)",
+          icon: "chip",
+          summary: "A clip-on bike device that helps delivery riders see, be seen and avoid obstacles in Singapore’s tight, dim pathways.",
+          media: [
+            { image: "media/projects/drivesafe-solution.jpg", caption: "The idea: a smart light for delivery riders" },
+            { image: "media/projects/drivesafe-concept.jpg", caption: "My concept drawing, showing each part and how it fits on a bike" },
+            { image: "media/projects/drivesafe-components.jpg", caption: "Inputs and outputs" },
+            { image: "media/projects/drivesafe-site-visit.jpg", caption: "The kind of narrow, dim paths riders deal with" },
+          ],
+          details: [
+            ["Problem solved", "How might we keep delivery riders safe in dark, crowded areas, and make them easier for pedestrians to notice? We interviewed a delivery rider with over three years of experience to understand the problem."],
+            ["How it works", "A light sensor **switches the light on in the dark**, an ultrasonic sensor **detects obstacles**, and a buzzer **alerts pedestrians**. A push button lets the rider trigger it by hand."],
+            ["Tech stack", "Arduino, light-dependent resistor (LDR), ultrasonic sensor, servo motor, LED, buzzer, push button"],
+            ["My role", "Helped come up with the idea, **troubleshoot the Arduino**, build the draft prototype, and make the slides and video."],
+            ["Issue faced", "Everyone had different ideas, and we struggled to merge them into one good project."],
+            ["How I solved it", "I **drew the idea with all its components**, so we could discuss the same thing. Communicating better and focusing on safety and simplicity brought us to an agreement."],
+            ["Outcome", "A simple, low-cost safety concept with a draft prototype, designed around what a real rider told us and the paths we saw."],
           ],
         },
         {
@@ -393,28 +404,33 @@ window.SITE = {
        me: [50, 20]  draws a "me!" arrow. The tip lands 50% across and 20% down.
        Stickers: plane, paper, cloud, ticket, wings, suitcase, tower, headset,
        horizon, prop, sock, drone, compass, bird */
+    // Anything inside older: { } stays folded until someone presses Show more.
     sections: [
       { name: "Volunteering and mentoring", sticker: "drone", list: [
         ["2026", "MSF ComLink+ Celebrates, Organising Committee", "Helped organise this community outreach event with the AEG Club. I was **one of two student volunteers** running the drone station, where we taught children and their parents to fly."],
         ["2025", "Aerobot Challenge, Student Leader", "Guided participants during their school training, then helped with drone handling and score keeping on competition day."],
         ["2025", "Freshman Orientation, Student Leader", "Completed leadership training, then ran the School of Engineering’s orientation activities with a team. I answered freshmen’s questions and helped them settle in."],
-        ["2020 to 2023", "Values in Action, 27 hours", "Packed and gave oranges to neighbours each Chinese New Year, raised funds for the SPCA, and joined a project on caring for migrant workers."],
       ], photos: [
         { image: "media/activities/comlink.jpg", caption: "Running the drone station at MSF ComLink+ Celebrates", sticker: "drone", wide: true, me: [79, 30] },
         { image: "media/activities/orientation.jpg", caption: "Freshman Orientation", sticker: "paper", wide: true, me: [70.5, 29] },
-      ]},
+      ], older: { list: [
+            ["2020 to 2023", "Values in Action, 27 hours", "Packed and gave oranges to neighbours each Chinese New Year, raised funds for the SPCA, and joined a project on caring for migrant workers."],
+        ], photos: [
+        ]}},
       { name: "Leadership", sticker: "tower", list: [
         ["2026", "Booth Leader, NP Open House", "Led the Aerospace Engineering booth and introduced the course to visitors. I was also a student leader for the management walkabout."],
         ["2026", "Student Presenter, Early Admissions Exercise", "Presented for the School of Engineering and shared my admissions experience. I also **reviewed portfolios** for secondary school students who wanted to show me theirs, and encouraged a few who needed more confidence. By the end of our conversations, they were more determined and enthusiastic. My story was featured on the course poster."],
         ["2025", "Events Sub-Committee, The Christieara Council", "Planned and ran events for students in The Christieara Programme, NP’s talent development programme."],
-        ["2022", "Head of Operations Team, Secondary 2 Camp", "Planned the activities with teachers and teammates, looked after student safety, and trained the facilitators on their duties."],
-        ["2021 to 2023", "Student Councillor", "Started as a Junior Councillor and was appointed Senior. I took on morning gate and pledge duties, and completed four leadership workshops."],
       ], photos: [
         { image: "media/activities/eae-poster.jpg", caption: "My story on NP’s Early Admissions Exercise poster", sticker: "wings", wide: true },
         { image: "media/activities/open-house-cockpit.jpg", caption: "In the cockpit at Open House", sticker: "headset", me: [36, 9] },
         { image: "media/activities/open-house-camera.jpg", caption: "Open House, January 2026", sticker: "cloud", me: [59, 58] },
-        { image: "media/activities/councillor.jpg", caption: "Appointed Senior Student Councillor", sticker: "compass", me: [72, 22] },
-      ]},
+      ], older: { list: [
+            ["2022", "Head of Operations Team, Secondary 2 Camp", "Planned the activities with teachers and teammates, looked after student safety, and trained the facilitators on their duties."],
+            ["2021 to 2023", "Student Councillor", "Started as a Junior Councillor and was appointed Senior. I took on morning gate and pledge duties, and completed four leadership workshops."],
+        ], photos: [
+            { image: "media/activities/councillor.jpg", caption: "Appointed Senior Student Councillor", sticker: "compass", me: [72, 22] },
+        ]}},
       { name: "Hackathons", sticker: "chip", list: [
         ["2026", "NASA Space Apps Challenge", "Designed *Red Planet Outpost* with my team, a game that teaches children about surviving on Mars using real Mars data. You can play it in Projects."],
         ["2026", "Nebula X Hackathon", "Worked in a team to build software that predicts when equipment needs maintenance, using real data, machine learning and Google Cloud."],
@@ -423,13 +439,15 @@ window.SITE = {
       ]},
       { name: "Flying and sport", sticker: "plane", list: [
         ["2025", "Singapore Youth Flying Club", "Completed Basic Flying Course Phase 1, which covered ground school, simulator sessions and **real flying sorties**."],
-        ["2022", "Sports Day, 200m silver", "Represented my class in the 200m race and came second. The next year I ran the 400m and the girls’ relay."],
-        ["2020 to 2023", "Netball", "Played from Secondary 1 to 4, and represented my school in the National School Games for three years, in the C and B Divisions."],
       ], photos: [
         { image: "media/activities/flying-club.jpg", caption: "At the Singapore Youth Flying Club", sticker: "prop", wide: true, me: [55.3, 51.5] },
-        { image: "media/activities/sports-day.jpg", caption: "Sports Day, with our medals", sticker: "wings", me: [71.5, 49] },
-        { image: "media/activities/netball.jpg", caption: "With my netball team at OCBC Arena", sticker: "paper", me: [18.5, 60] },
-      ]},
+      ], older: { list: [
+            ["2022", "Sports Day, 200m silver", "Represented my class in the 200m race and came second. The next year I ran the 400m and the girls’ relay."],
+            ["2020 to 2023", "Netball", "Played from Secondary 1 to 4, and represented my school in the National School Games for three years, in the C and B Divisions."],
+        ], photos: [
+            { image: "media/activities/sports-day.jpg", caption: "Sports Day, with our medals", sticker: "wings", me: [71.5, 49] },
+            { image: "media/activities/netball.jpg", caption: "With my netball team at OCBC Arena", sticker: "paper", me: [18.5, 60] },
+        ]}},
     ],
   },
 
