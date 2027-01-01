@@ -100,7 +100,7 @@ function draw(dt){const inC=view==='cockpit',ub=inC?1:0;own.group.visible=!inC;o
   World.update(cam,dt);
   renderer.setRenderTarget(A);renderer.setClearColor(0x8a7f86,1);renderer.clear();renderer.render(world,cam);
   if(inC){const s=World.sun.clone().transformDirection(m3.copy(plane.matrixWorld).invert());sun2.target.position.set(0,.45,-.6);sun2.position.copy(sun2.target.position).addScaledVector(s,4.5);cock.glass.uniforms.uS.value.copy(s);cabin.environmentRotation&&cabin.environmentRotation.set(0,f.heading,0);
-    cock.update(f,dt,now,active,hover);renderer.setRenderTarget(B);renderer.setClearColor(0,0);renderer.clear();renderer.render(cabin,cam2)}
+    cock.placeFox(W/H);cock.moveFox(now,dt,hover==='fox'||UI.label('fox')===document.activeElement);cock.update(f,dt,now,active,hover);renderer.setRenderTarget(B);renderer.setClearColor(0,0);renderer.clear();renderer.render(cabin,cam2)}
   renderer.setClearColor(0,1);
   ao.uniforms.dA.value=A.depthTexture;ao.uniforms.dB.value=B.depthTexture;ao.uniforms.useB.value=ub;ao.uniforms.px.value.set(1/AO.width,1/AO.height);ao.uniforms.tn.value=Math.tan(cam.fov/114.6);run(ao,AO);aob.uniforms.t.value=AO.texture;aob.uniforms.px.value.set(1/AO.width,1/AO.height);run(aob,AO2);
   const sp=cam.position.clone().addScaledVector(World.sun,1000).project(cam),vis=sp.z<1?1:0,far=Math.max(Math.abs(sp.x),Math.abs(sp.y));
@@ -110,21 +110,24 @@ function draw(dt){const inC=view==='cockpit',ub=inC?1:0;own.group.visible=!inC;o
 
 /* ---------- pointing and clicking ---------- */
 const rc=new T.Raycaster(),mp=new T.Vector2();let down=null;
-function pickAt(e){if(view!=='cockpit')return null;const r=canvas.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);rc.setFromCamera(mp,cam2);const h=rc.intersectObjects(cock.pick,false)[0];return h?cock.mapPick(h.uv.x,h.uv.y):null}
+function pickAt(e){if(view!=='cockpit')return null;const r=canvas.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);rc.setFromCamera(mp,cam2);const h=rc.intersectObjects(cock.pick,false)[0];return h?h.object.userData.fox?'fox':cock.mapPick(h.uv.x,h.uv.y):null}
 /* quiet labels that sit on the islands ahead */
-const lp=V(0,0,0);function labels(){const r=canvas.clientWidth,hh=canvas.clientHeight;for(const I of World.islands){const el=UI.label(I.key);if(!el)continue;const d=Math.hypot(I.x-f.pos.x,I.z-f.pos.z);lp.set(I.x,82,I.z).project(cam);const x=(lp.x*.5+.5)*r,y=(-lp.y*.5+.5)*hh,ok=!active&&f.mode==='free'&&lp.z<1&&d>190&&d<1500&&x>60&&x<r-90&&y>34&&y<hh*(view==='cockpit'?.60:.9);el.classList.toggle('in',ok);if(ok){el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.lastChild.textContent=(d/1000).toFixed(1)+' km'}}}
+const lp=V(0,0,0);function labels(){const r=canvas.clientWidth,hh=canvas.clientHeight,F=UI.label('fox');let fx=-999,fy=-999;if(F){lp.set(0,1230,0).applyMatrix4(cock.fox.matrixWorld).project(cam2);fx=(lp.x*.5+.5)*r;fy=(-lp.y*.5+.5)*hh;const on=!active&&view==='cockpit'&&f.mode==='free'&&lp.z<1&&fx>20&&fx<r-20;F.classList.toggle('in',on);F.tabIndex=on?0:-1;if(on)F.style.transform=`translate(${fx.toFixed(1)}px,${fy.toFixed(1)}px)`;else fx=-999}
+  for(const I of World.islands){const el=UI.label(I.key);if(!el)continue;const d=Math.hypot(I.x-f.pos.x,I.z-f.pos.z);lp.set(I.x,82,I.z).project(cam);const x=(lp.x*.5+.5)*r,y=(-lp.y*.5+.5)*hh,ok=!active&&f.mode==='free'&&(Math.abs(x-fx)>150||Math.abs(y-fy+30)>70)&&lp.z<1&&d>190&&d<1500&&x>60&&x<r-90&&y>34&&y<hh*(view==='cockpit'?.60:.9);el.classList.toggle('in',ok);if(ok){el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.lastChild.textContent=(d/1000).toFixed(1)+' km'}}}
 canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,lx:look.tx,ly:look.ty,m:0};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;down.m=Math.max(down.m,Math.hypot(dx,dy));if(down.m>6){look.tx=clamp(down.lx-dx*.0032,-1.9,1.9);look.ty=clamp(down.ly+dy*.0026,-.55,.6);canvas.style.cursor='grabbing'}}else{hover=pickAt(e);canvas.style.cursor=hover?'pointer':'grab';UI.hover(hover)}});
-const up=e=>{if(down&&down.m<=6&&e.type==='pointerup'){const k=pickAt(e);if(k)go(k)}if(down&&down.m>6){look.tx=look.ty=0}down=null;canvas.style.cursor='grab'};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);canvas.addEventListener('pointerleave',()=>{hover=null;UI.hover(null)});
+const up=e=>{if(down&&down.m<=6&&e.type==='pointerup'){const k=pickAt(e);if(k==='fox')fox();else if(k)go(k)}if(down&&down.m>6){look.tx=look.ty=0}down=null;canvas.style.cursor='grab'};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);canvas.addEventListener('pointerleave',()=>{hover=null;UI.hover(null)});
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey)return;if(e.code==='Escape'){UI.escape();return}
   if(active)return;if(/^(Arrow|Key[WASD]$)/.test(e.code)){keys[e.code]=true;if(e.code.startsWith('Arrow'))e.preventDefault()}if(e.code==='KeyC')toggleView()});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+/* the fox pushes its head down, the way it grips a phone, then opens its story */
+let foxT=0;function fox(){if(foxT)return;cock.tapFox(now);foxT=setTimeout(()=>{foxT=0;UI.story()},calm?60:720)}
 function go(k){if(!KEYS.includes(k))return;const n=active!==k;active=k;look.tx=look.ty=0;if(n)flyTo(k);UI.open(k)}
 /* the reader has scrolled into another chapter */
 function track(k){if(k&&k!==active){active=k;flyTo(k)}}
 function close(){active=null;if(f.mode!=='free'){f.mode='free';lastInput=-99}UI.shut()}
 function toggleView(){view=view==='cockpit'?'outside':'cockpit';look.tx=look.ty=0;UI.view(view)}
-window.Flight={go,track,close,toggleView,steer(k,on){keys[k]=on},paused:false,state:f,get active(){return active}};
+window.Flight={go,fox,track,close,toggleView,steer(k,on){keys[k]=on},paused:false,state:f,get active(){return active}};
 
 /* ---------- start ---------- */
 async function start(){

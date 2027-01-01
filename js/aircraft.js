@@ -62,6 +62,20 @@ A.cockpit=function(scene,site){
     const m=add(new T.PlaneGeometry(DW,DH),new T.MeshBasicMaterial({map:s.t,color:new T.Color(1.05,1.05,1.05)}),x,.080,.0035,P);m.castShadow=m.receiveShadow=false;
     const gl=add(new T.PlaneGeometry(DW,DH),new T.MeshPhysicalMaterial({transparent:true,opacity:.06,roughness:.16,color:'#fff'}),x,.080,.005,P);gl.castShadow=false;return m};
   disp(-.188,pfd);const ms=disp(.188,mfd);ms.userData.map=true;C.pick.push(ms);
+  /* ---------- the fox phone holder from secondary school: the head slides down to grip the phone ---------- */
+  {const fox=C.fox=new T.Group(),head=C.foxHead=new T.Group();fox.scale.setScalar(.000205);fox.add(head);root.add(fox);
+  const wood=std({color:'#dca06a',roughness:.78,bumpMap:grain(.01,100,156),bumpScale:.25,emissive:'#5a3014',emissiveIntensity:.55}),e={depth:60,bevelEnabled:true,bevelSize:5,bevelThickness:5,bevelSegments:2};
+  add(new T.ExtrudeGeometry(shape([[30,-65],[150,-185],[230,-180],[310,-135,520,-150],[680,-15],[662,-300],[700,-325],[807,-330],[800,-400],[560,-520],[255,-555],[85,-630],[140,-520],[85,-540],[150,-400]]),e),wood,-400,1150,40,head);
+  add(new T.ExtrudeGeometry(shape([[250,-540],[570,-520],[560,-830],[605,-890],[605,-1010],[210,-1010],[190,-920],[265,-830]]),e),wood,-400,1150,0,fox);add(new T.BoxGeometry(430,60,330),wood,0,125,120,fox);add(new T.BoxGeometry(430,90,40),wood,0,160,270,fox);
+  C.eye=add(new T.IcosahedronGeometry(42,1),std({color:'#ff2338',roughness:.1,emissive:'#ff1030',emissiveIntensity:.7,flatShading:true}),152,830,112,head);
+  for(const[dy,r]of[[0,52],[-38,46]]){const a=new T.Mesh(new T.TorusGeometry(r,9,8,20,2.5),black);a.position.set(-78,800+dy,108);a.rotation.z=.25;head.add(a)}
+  add(new T.SphereGeometry(18,10,8),black,38,640,108,head);
+  const hit=new T.Mesh(new T.BoxGeometry(960,1250,420),new T.MeshBasicMaterial({visible:false}));hit.position.set(20,600,100);hit.userData.fox=true;fox.add(hit);C.pick.push(hit);
+  const lamp=new T.PointLight('#ffd9b0',.25,1.0,1.6);root.add(lamp);
+  let hv=0,tap=-9;C.tapFox=t=>{tap=t};
+  /* keep it in view on narrow screens */
+  C.placeFox=asp=>{const x=Math.max(.13,Math.min(.47,asp*.34));fox.position.set(x,.424+.030*(1-Math.max(0,x-.3)/.5)+.012,-.93);fox.rotation.y=-.16-x*.5;lamp.position.set(x-.30,.86,-.62);fox.scale.setScalar(asp<1?.00015:.000205)};
+  C.moveFox=(t,dt,over)=>{hv+=((over?1:0)-hv)*Math.min(1,dt*9);const k=(t-tap)/.7,p=k>0&&k<1?Math.sin(k*Math.PI):0;head.position.y=hv*55-p*95;head.rotation.z=Math.sin(t*1.3)*.012*(1-hv)+hv*.05;C.eye.material.emissiveIntensity=.6+Math.pow(Math.max(0,Math.sin(t*1.2)),8)*1.6+hv*1.8+p*4}}
   /* vents, standby dials, knobs */
   for(const s of[-1,1]){const v=new T.Group();v.position.set(s*.60,.10,.0);P.add(v);add(new T.TorusGeometry(.046,.005,12,40),trim,0,0,.003,v);add(new T.CircleGeometry(.045,36),black,0,0,.001,v).castShadow=false;for(let i=-3;i<4;i++){const w=1.72*Math.sqrt(Math.max(.0001,.00185-i*i*.000126));add(new T.BoxGeometry(w,.003,.016),shell,0,i*.0112,.003,v).rotation.x=.5}
     const k=new T.Group();k.position.set(s*.465,.03,0);P.add(k);for(const[y,r]of[[.13,.0125],[.065,.0165],[0,.0125]]){const a=add(new T.CylinderGeometry(r,r*1.08,.018,28),black,0,y,.012,k);a.rotation.x=Math.PI/2;const b=add(new T.CylinderGeometry(r*.72,r*.72,.006,28),trim,0,y,.022,k);b.rotation.x=Math.PI/2}}

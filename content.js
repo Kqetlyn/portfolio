@@ -120,6 +120,8 @@ window.SITE = {
     button: "Projects",
     title: "Projects",
     hint: "Choose a project to open it. Use the side arrows to see the next one.",
+    // The little fox on the dashboard. Clicking it opens this project.
+    dashboard: { project: "Fox handphone holder", label: "where it all began", next: "See what I built next", back: "Back to the flight deck" },
     categories: [
 
       /* ---------- ACADEMIC ---------- */
@@ -238,6 +240,22 @@ window.SITE = {
             ["Outcome", "Every mode is demonstrated in flight, with a clear reminder that the pilot stays responsible at all times."],
           ],
         },
+        {
+          title: "Fox handphone holder",
+          tag: "Where it all began: Design and Technology, Secondary 2, 2021",
+          icon: "prop",
+          summary: "A wooden phone holder shaped like a fox. It won my secondary school’s Design Award and got me into designing and building things.",
+          media: [
+            { image: "media/fox-holder.jpg", caption: "The finished holder, with the LED eye" },
+            { image: "media/projects/fox-sketch.jpg", caption: "My design sketch, and the finished holder from the side" },
+          ],
+          details: [
+            ["How it works", "The head is **retractable**, so it pushes down onto the phone to hold it in place. At the back there’s a small compartment, made to fit things like AirPods."],
+            ["My firsts", "It was the first time I made something out of wood, using machines to carve it. It was also my **first time soldering**, to make the LED in the eye light up."],
+            ["Outcome", "Won the **Design Award 2021**, in recognition of my design journalling."],
+            ["Why it matters to me", "This is where I found out that I’m good at design and technology, and that I enjoy it."],
+          ],
+        },
       ]},
 
       /* ---------- PERSONAL ---------- */
@@ -276,22 +294,6 @@ window.SITE = {
             ["How I solved it", "I kept trying, and got it working with **only BBQ sticks and wire**."],
             ["Outcome", "It moves, using only household and craft materials."],
             ["What I learnt", "Not everything will be readily available to me, so I learnt to **find alternatives** while keeping the system *reliable and functional*. That’s a big part of being an engineer."],
-          ],
-        },
-        {
-          title: "Fox handphone holder",
-          tag: "Where it all began, Design Award 2021",
-          icon: "prop",
-          summary: "A wooden phone holder shaped like a fox. It won my secondary school’s Design Award and got me into designing and building things.",
-          media: [
-            { image: "media/fox-holder.jpg", caption: "The finished holder, with the LED eye" },
-            { image: "media/projects/fox-sketch.jpg", caption: "My design sketch, and the finished holder from the side" },
-          ],
-          details: [
-            ["How it works", "The head is **retractable**, so it pushes down onto the phone to hold it in place. At the back there’s a small compartment, made to fit things like AirPods."],
-            ["My firsts", "It was the first time I made something out of wood, using machines to carve it. It was also my **first time soldering**, to make the LED in the eye light up."],
-            ["Outcome", "Won the **Design Award 2021**, in recognition of my design journalling."],
-            ["Why it matters to me", "This is where I found out that I’m good at design and technology, and that I enjoy it."],
           ],
         },
       ]},
