@@ -254,6 +254,7 @@ window.SITE = {
           details: [
             ["Goal", "Help kids **understand and appreciate** the difficulties of planning Mars operations."],
             ["How it works", "Keep four astronauts alive by deciding where limited solar power goes."],
+            ["My role", "Helped come up with the idea, **researched NASA’s Mars operations**, and worked on the AI-assisted building."],
             ["How we made it", "My team chose the concept, levels and trade-offs, tested every version, and built it with AI assistance."],
           ],
         },
@@ -344,6 +345,7 @@ window.SITE = {
         points: [
           "I **built a maintenance dashboard** that pulls separate Excel and CSV files into one place.",
           "I noticed the repair times didn’t make sense, so I **found out why** and created a severity framework together with the staff.",
+          "After that, our data-entry quality score **went up from about 65% to 85%** between May and July 2026.",
         ],
         stack: ["Python", "Flask", "SQLite", "JavaScript", "HTML and CSS"],
         challengesTitle: "Challenges and how I overcame them",
@@ -401,7 +403,7 @@ window.SITE = {
       ]},
       { name: "Leadership", sticker: "tower", list: [
         ["2026", "Booth Leader, NP Open House", "Led the Aerospace Engineering booth and introduced the course to visitors. I was also a student leader for the management walkabout."],
-        ["2026", "Student Presenter, Early Admissions Exercise", "Represented the School of Engineering and shared my admissions experience with future students. My story was **featured on the course poster**."],
+        ["2026", "Student Presenter, Early Admissions Exercise", "Presented for the School of Engineering and shared my admissions experience. I also **reviewed portfolios** for secondary school students who wanted to show me theirs, and encouraged a few who needed more confidence. By the end of our conversations, they were more determined and enthusiastic. My story was featured on the course poster."],
         ["2025", "Events Sub-Committee, The Christieara Council", "Planned and ran events for students in The Christieara Programme, NP’s talent development programme."],
         ["2022", "Head of Operations Team, Secondary 2 Camp", "Planned the activities with teachers and teammates, looked after student safety, and trained the facilitators on their duties."],
         ["2021 to 2023", "Student Councillor", "Started as a Junior Councillor and was appointed Senior. I took on morning gate and pledge duties, and completed four leadership workshops."],
