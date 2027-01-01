@@ -26,7 +26,7 @@ window.SITE = {
       ],
     },
     // The three things to see first. Use project: for a project, or chapter: for a chapter.
-    highlightsTitle: "Short on time? Start with these three",
+    highlightsTitle: "Some projects to get to know me better",
     highlights: [
       { project: "RC plane design", image: "media/projects/rc-plane-final.jpg", line: "Designed, built and flown with my team. **Grade A.**" },
       { project: "Blind Match", image: "media/projects/blind-match-my-board.jpg", line: "A game made only from logic chips. I led the hardware. **Grade A.**" },
