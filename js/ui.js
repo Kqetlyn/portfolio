@@ -42,7 +42,7 @@ let sx=null;$('#dslot').addEventListener('touchstart',e=>{sx=e.target.closest('v
 
 const page={
   about:s=>[(c=>el('section',{class:'licence','aria-label':c.title},el('header',{},el('h3',{},c.title),el('span',{},c.number)),el('div',{class:'in'},el('img',{src:c.photo,alt:'Portrait of '+S.shortName+' wearing a drawn-on pilot’s cap'}),el('div',{},el('p',{class:'name'},el('span',{},'Name'),el('b',{},c.name)),el('ul',{},c.lines.filter(show).map(t=>el('li',{},fmt(t)))))),el('span',{class:'stamp',html:K.stamp})))(s.licence),
-    el('div',{class:'row'},link('mailto:'+S.email,'Email me','btn'),S.linkedin?link(S.linkedin,'LinkedIn'):null),sub(s.disciplineTitle,'cloud'),P(s.discipline)],
+    el('div',{class:'row'},link('mailto:'+S.email,S.email,'mail'),S.linkedin?link(S.linkedin,'LinkedIn'):null),sub(s.disciplineTitle,'cloud'),P(s.discipline)],
   skills:s=>[P(s.intro),el('div',{class:'skills'},s.groups.map(g=>el('section',{},sub(g.name),el('ul',{},g.skills.map(k=>el('li',{},el('b',{},k.name),el('p',{},fmt(k.proof)),k.tags&&k.tags.length?el('p',{class:'used'},k.tags.map(t=>el('span',{class:t==='AI-assisted'?'ai':''},t))):null)))))),
     sub(s.qualificationsTitle,'wings'),el('ul',{class:'log'},s.qualifications.map(q=>el('li',{},el('time',{},q[0]),el('p',{},fmt(q[1]))))),
     sub(s.certificatesTitle,'ticket'),P(s.certificatesHint),s.certificates.map(g=>[el('h4',{class:'group'},g.group),el('div',{class:'certs'},g.list.map(c=>el('button',{type:'button',onclick:()=>big(c.image,c.title+', '+c.by)},el('span',{class:'pic'},el('img',{src:c.image,alt:'',loading:'lazy'})),el('strong',{},c.title),el('small',{},c.by))))])],
@@ -57,7 +57,7 @@ const page={
   goals:s=>[P(s.statement,'lead'),sub(s.workTitle,'bird'),P(s.work),all.some(a=>a.p.title===s.workProject)?el('div',{class:'row'},el('button',{type:'button',class:'btn line',onclick:()=>view(all.findIndex(a=>a.p.title===s.workProject))},'See the project')):null,
     s.upcoming.length?[sub(s.upcomingTitle,'suitcase'),el('ul',{class:'log'},s.upcoming.map(r=>el('li',{},el('time',{},r[0]),el('p',{},el('strong',{},r[1]),el('br'),fmt(r[2])))))]:null,
     sub(s.attitudeTitle,'paper'),el('div',{class:'invest'},s.attitude.map(r=>el('div',{},el('h4',{},r[0]),P(r[1])))),
-    el('section',{class:'cta'},el('h3',{},s.ctaTitle),P(s.ctaText),el('div',{class:'row'},link('mailto:'+S.email,'Email me','btn'),S.linkedin?link(S.linkedin,'Connect on LinkedIn'):null,s.cv?el('a',{class:'btn line',href:s.cv,download:''},'Download my CV'):null))]};
+    el('section',{class:'cta'},el('h3',{},s.ctaTitle),P(s.ctaText),el('div',{class:'row'},link('mailto:'+S.email,S.email,'mail'),S.linkedin?link(S.linkedin,'Connect on LinkedIn'):null,s.cv?el('a',{class:'btn line',href:s.cv,download:''},'Download my CV'):null))]};
 const ART={about:'headset',skills:'horizon',projects:'prop',experience:'sock',activities:'drone',goals:'compass'};
 
 let bigFrom=null;
