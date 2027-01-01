@@ -85,6 +85,8 @@ $('#begin').addEventListener('click',()=>go(KEYS[0]));
 $('#cam').addEventListener('click',()=>window.Flight&&Flight.toggleView());
 $('#help').addEventListener('click',()=>{const h=$('#howto');h.hidden=!h.hidden;$('#help').setAttribute('aria-expanded',!h.hidden)});
 addEventListener('keydown',e=>{if(e.code==='Escape'&&!window.Flight)UI.escape()});
+/* if the 3D view hasn't appeared after nine seconds, open the logbook anyway */
+setTimeout(()=>{if(!root.classList.contains('on')&&!current&&at<0)go(KEYS[0])},9000);
 $('#who h1').textContent=S.name;$('#who p').textContent=S.role;
 const marks={};$('#signs').append(el('i',{class:'flyer',html:K.mark,'aria-hidden':'true'}));
 KEYS.forEach((k,i)=>{$('#signs').append(el('button',{type:'button','data-k':k,onclick:()=>go(k)},S[k].button));$('#marks').append(marks[k]=el('button',{type:'button',class:'mark',tabindex:'-1',onclick:()=>go(k)},el('span',{},S[k].button),el('small')))});
