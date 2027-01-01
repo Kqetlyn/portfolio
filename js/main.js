@@ -3,7 +3,7 @@
 const T=THREE,S=window.SITE,$=s=>document.querySelector(s),KEYS=World.KEYS,V=(x,y,z)=>new T.Vector3(x,y,z),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 const Q=new URLSearchParams(location.search),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const canvas=$('#view');let renderer;
-try{renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})}catch(e){document.documentElement.classList.add('flat');UI.ready();return}
+try{renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})}catch(e){document.documentElement.classList.add('flat');UI.ready();const h=location.hash.slice(1);UI.open(KEYS.includes(h)?h:KEYS[0]);return}
 renderer.toneMapping=T.NoToneMapping;renderer.outputColorSpace=T.LinearSRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.autoClear=false;
 
 const world=new T.Scene(),cabin=new T.Scene(),cam=new T.PerspectiveCamera(60,1,1,9000),cam2=new T.PerspectiveCamera(60,1,.05,30);
