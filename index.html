@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaetlyn Nanthagopal</title>
+<meta name="description" content="Portfolio of Kaetlyn D/O Nanthagopal, final-year Aerospace Engineering (Avionics) student at Ngee Ann Polytechnic: projects, internship, skills and goals.">
+<meta property="og:title" content="Kaetlyn Nanthagopal, aerospace engineering portfolio">
+<meta property="og:description" content="Projects, internship, skills and goals, told from the flight deck.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div id="who"><h1></h1><p></p></div>
+  <div id="tools"><button id="cam" type="button">Exterior view</button><button id="help" type="button" aria-expanded="false" aria-controls="howto">Controls</button><button id="begin" type="button">Start reading</button></div>
+</header>
+
+<main id="stage">
+  <canvas id="view" aria-label="View from the flight deck. Use the chapter links below to read the portfolio."></canvas>
+  <div id="marks"></div>
+  <div id="howto" hidden>
+    <dl>
+      <dt>Read</dt><dd>Choose a chapter below, or a label on an island. Keep scrolling and the aircraft flies to the next one.</dd>
+      <dt>Look around</dt><dd>Drag the view.</dd>
+      <dt>Fly it yourself</dt><dd>Arrow keys or W A S D. The autopilot takes over after five seconds.</dd>
+      <dt>See the aircraft</dt><dd>Press C.</dd>
+    </dl>
+  </div>
+  <aside id="panel" aria-hidden="true" tabindex="-1" aria-label="Logbook">
+    <div id="sign"><p id="title" aria-live="polite"></p><button id="shut" type="button">Close</button></div>
+    <div id="body" tabindex="-1"></div>
+  </aside>
+</main>
+
+<nav id="signs" aria-label="Chapters"></nav>
+<div id="detail" role="dialog" aria-modal="true" aria-labelledby="dwhere" hidden>
+  <div id="dbar"><button id="dback" type="button">All projects</button><p id="dwhere" aria-live="polite"></p><button id="dstop" type="button" hidden>Stop the demo</button></div>
+  <button id="prev" class="arrow" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <div id="dslot"></div>
+  <button id="next" class="arrow" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+</div>
+<div id="big" hidden><button type="button">Close</button><figure><img alt=""><figcaption></figcaption></figure></div>
+
+<!-- Your words and pictures live in content.js. You don't need to touch the files below. -->
+<script src="content.js"></script>
+<script src="vendor/three.js"></script>
+<script src="js/world.js"></script>
+<script src="js/aircraft.js"></script>
+<script src="js/stickers.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
