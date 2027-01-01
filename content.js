@@ -455,7 +455,7 @@ window.SITE = {
   goals: {
     button: "Goals",
     title: "Future goals",
-    statement: "I want to become an avionics engineer who designs systems people can trust when conditions are at their worst. I want to work where *avionics, navigation and software* meet, and build things that are tested properly before anyone depends on them. A degree in aerospace engineering is how I get there.",
+    statement: "I want to be able to fly, and to understand the *systems and operations* behind every flight. I also want to contribute to them, by designing systems people can trust when conditions are at their worst. What I love about aviation is that there is always more to learn, about the industry and about myself. I want to keep learning, and be part of the industry by helping it develop.",
     workTitle: "The problem I want to work on",
     work: "**Aircraft rely heavily on GNSS, the satellite signals behind GPS.** Those signals can be jammed, blocked or lost. I want to explore how biomimicry, learning from the way animals find their way, could help commercial aircraft navigate without depending on them.",
     workProject: "Biomimicry navigation",          // the button opens this project
