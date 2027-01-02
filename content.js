@@ -420,7 +420,7 @@ window.SITE = {
       { name: "Leadership", sticker: "tower", list: [
         ["2026", "Booth Leader, NP Open House", "Led the Aerospace Engineering booth and introduced the course to visitors. I was also a student leader for the management walkabout."],
         ["2026", "Student Presenter, Early Admissions Exercise", "Presented for the School of Engineering and shared my admissions experience. I also **reviewed portfolios** for secondary school students who wanted to show me theirs, and encouraged a few who needed more confidence. By the end of our conversations, they were more determined and enthusiastic. My story was featured on the course poster."],
-        ["2025", "Events Sub-Committee, The Christieara Council", "Planned and ran events for students in The Christieara Programme, NP’s talent development programme."],
+        ["2025 to 2026", "Events Sub-Committee, The Christieara Council", "Planned and ran events for students in The Christieara Programme, NP’s talent development programme."],
       ], photos: [
         { image: "media/activities/eae-poster.jpg", caption: "My story on NP’s Early Admissions Exercise poster", sticker: "wings", wide: true },
         { image: "media/activities/open-house-cockpit.jpg", caption: "In the cockpit at Open House", sticker: "headset", me: [36, 9] },
