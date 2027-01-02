@@ -51,8 +51,8 @@ function begin(){f.mode='hand';sim.auto=null;sim.ref=null;dr.on=false;rise=null;
 function level(h,kt,climb){const fl=sim.flap,g=sim.gear,gs=sim.gearSet;Sim.settle(sim,f.pos,h,kt,climb,0,0);sim.flap=fl;sim.gear=g;sim.gearSet=gs;sim.ref=null;sim.hit=0;sim.ground=0;sim.air=9}
 function take(){if(active||f.mode==='hand')return;const b=f.bank;level(f.heading,Math.max(78,Math.min(110,f.ias)),0);sim.q.multiply(new T.Quaternion().setFromAxisAngle(V(0,0,1),-b));Sim.attitude(sim);begin();f.dest=null;say(touch?'You have control. Drag the pad to steer.':'You have control. Arrow keys steer, R and F work the throttle.',5)}
 /* fly to an island and land there without any help */
-function landAt(k){const t=PLACE(k);if(active)close();rise=null;dr.on=false;sim.auto=null;const far=k==='field'?900:650,al=-t.L/2+(t.aim||75)-far,sl=t.slope||Math.tan(Sim.SLOPE),end=V(t.x+Math.sin(t.a)*al,t.y+1.25+far*sl,t.z-Math.cos(t.a)*al),L=Math.max(260,f.pos.distanceTo(end)),a=f.pos.clone(),b=a.clone().addScaledVector(fwd(f.heading),L*.4),e=end.clone().addScaledVector(fwd(t.a),-L*.42);b.y=Math.max(a.y+20,170);e.y=end.y+L*.42*sl*1.25;
-  const d=clamp(L/230,3,7.5);warp={c:new T.CubicBezierCurve3(a,b,e,end),t:0,d,land:t,m0:f.speed*d/(1.2*L),m1:37*d/(1.26*L),s0:now};f.mode='warp';f.dest=k;Deck.on(true);look.tx=look.ty=0;say('Flying to '+NAME(k)+'.',4)}
+function landAt(k){const t=PLACE(k);if(active)close();rise=null;dr.on=false;sim.auto=null;const far=k==='field'?520:400,al=-t.L/2+(t.aim||75)-far,sl=t.slope||Math.tan(Sim.SLOPE),end=V(t.x+Math.sin(t.a)*al,t.y+1.25+far*sl,t.z-Math.cos(t.a)*al),L=Math.max(260,f.pos.distanceTo(end)),a=f.pos.clone(),b=a.clone().addScaledVector(fwd(f.heading),L*.4),e=end.clone().addScaledVector(fwd(t.a),-L*.42);b.y=Math.max(a.y+20,170);e.y=end.y+L*.42*sl*1.25;
+  const d=clamp(L/260,2.6,6.5);warp={c:new T.CubicBezierCurve3(a,b,e,end),t:0,d,land:t,m0:f.speed*d/(1.2*L),m1:37*d/(1.26*L),s0:now};f.mode='warp';f.dest=k;Deck.on(true);look.tx=look.ty=0;say('Flying to '+NAME(k)+'.',4)}
 function pilot(msg){if(!flying())return;if(f.pos.y<70){Deck.blink();f.pos.y=120;f.pitch=f.bank=0;chaseInit=false}f.speed=40;f.mode='free';f.bank=clamp(f.bank,-.5,.5);f.pitch=clamp(f.pitch,-.2,.25);sim.auto=null;dr.on=false;rise=null;f.dest=null;warp=null;Deck.on(false);say(msg||'',5)}
 /* straight back to the tour, already circling this chapter's island */
 function tour(k){const I=World.islands[KEYS.indexOf(k)];Deck.blink();Deck.on(false);sim.auto=null;dr.on=false;rise=null;f.dest=null;const ph=Math.atan2(Math.cos(I.hill),-Math.sin(I.hill))+Math.PI+.45;f.pos.set(I.x+Math.sin(ph)*ORBIT,124,I.z-Math.cos(ph)*ORBIT);f.heading=ph-Math.PI/2;f.bank=-.2;f.pitch=.02;f.speed=40;warp={I,ph,t:1,d:1};f.mode='orbit';sim.gear=sim.gearSet=0;chaseInit=false;look.x=look.y=0}
@@ -79,7 +79,7 @@ function hand(dt){const s=sim,k=keys,X=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||
   /* nothing here ends a flight: the sea bounces you back up, walls turn you aside, and the ground sets you upright */
   const G=World.ground(s.pos.x,s.pos.z),h=s.pos.y-G.y,v=Math.hypot(s.vel.x,s.vel.z);
   if(G.kind==='sea'&&h<2.4)return lift();
-  if(h<2.1||s.ground){const soft=G.run&&s.hit<4&&Math.abs(s.bank)<.4&&Math.abs(s.pitch)<.4&&s.gear>.6;if(!soft||v<(s.auto?2.5:9)&&s.thr<.5)return settle(Math.min(v,24))}
+  if(h<2.1||s.ground){const soft=G.run&&s.hit<4&&Math.abs(s.bank)<.4&&Math.abs(s.pitch)<.4&&s.gear>.6;if(!soft||v<(s.auto?10:9)&&s.thr<.5)return settle(Math.min(v,24))}
   if(!s.auto&&!s.ground){const o=World.push(s.pos.x,s.pos.z,6,s.pos.y-1,1.2);if(o.hit){const tx=-o.nz,tz=o.nx,q=Math.sin(s.heading)*tx-Math.cos(s.heading)*tz<0?-1:1;f.pos.set(o.x+o.nx,s.pos.y+.5,o.z+o.nz);level(Math.atan2(tx*q+o.nx*.35,-(tz*q+o.nz*.35)),76,.10);show(s)}}
   if(s.pos.length()>3300)return pilot('You flew a long way out, so the autopilot is bringing you back.');
   if(!s.ground&&!s.auto&&now-lastInput>90)return pilot('The autopilot has taken over again.');
