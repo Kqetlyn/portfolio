@@ -46,6 +46,11 @@ const SCALE=3200;              // size of the mapped sea, in metres
 W.islands=KEYS.map((k,i)=>{const a=-i/KEYS.length*Math.PI*2+.15;
   return{key:k,i,a,x:Math.sin(a)*W.RING,z:-Math.cos(a)*W.RING,R:[205,185,215,200,195,190][i],seed:i*13.7+3,
     hill:a+Math.PI*(.25+.5*hash(i,3)) ,hh:28+22*hash(i,8)}});
+/* a grass landing strip on each island, on the side away from the hill */
+for(const s of W.islands){const ux=-Math.cos(s.hill),uz=-Math.sin(s.hill),o=s.R*.5;s.strip={key:s.key,x:s.x+ux*o,z:s.z+uz*o,y:6,L:260,W:18,aim:30,slope:.083,ux,uz,a:Math.atan2(-uz,-ux)}}
+const onStrip=(t,x,z)=>{const dx=x-t.x,dz=z-t.z,s=Math.sin(t.a),c=Math.cos(t.a);return[dx*s-dz*c,dx*c+dz*s]};W.onStrip=onStrip;
+/* how close this spot is to the path that loops past everything: 1 on it, 0 away from it */
+W.path=(s,x,z)=>{const dx=x-s.x,dz=z-s.z,d=Math.hypot(dx,dz),q=Math.acos(Math.max(-1,Math.min(1,(dx*s.strip.ux+dz*s.strip.uz)/Math.max(d,1))));return q>2.35?0:1-smooth(4,8,Math.abs(d-s.R*.5))};
 const LIGHT={key:null,i:9,x:70,z:30,R:150,seed:91,hill:2.2,hh:30};
 const extras=[[-420,180,70,22],[330,-330,80,30],[1290,420,90,34],[-1250,-500,110,42],[-700,1230,80,26],[620,1300,95,30],[1180,-820,70,20]]
   .map((e,i)=>({x:e[0],z:e[1],R:e[2],hh:e[3],seed:i*7.3+60,hill:i,wild:1}));
@@ -59,7 +64,9 @@ function islH(s,x,z){
   const b=Math.exp(-(hx*hx+hz*hz)/(s.R*s.R*(s.wild?.11:.05)));
   h+=b*s.hh*(.7+.6*fbm(x*.03,z*.03));
   const pad=s.wild?1:smooth(.34,.55,d/s.R);
-  return h+(r<1?(fbm(x*.045+s.seed,z*.045)-.4)*7*pad*smooth(1,.7,r):0)}
+  h+=r<1?(fbm(x*.045+s.seed,z*.045)-.4)*7*pad*smooth(1,.7,r):0;
+  if(s.strip){const t=s.strip,[a,b]=onStrip(t,x,z),e=Math.hypot(Math.max(0,Math.abs(a)-t.L/2-5),Math.max(0,Math.abs(b)-t.W/2-4));if(e<24)h+=(t.y-h)*(1-smooth(0,24,e))}
+  return h}
 /* the airfield: a long strip of reclaimed land between the islands. a is the heading you land on */
 const FD=W.field={x:171,z:437,y:3.2,L:700,W:30,hx:395,hz:72,a:4.339};
 W.onField=(x,z)=>{const dx=x-FD.x,dz=z-FD.z,s=Math.sin(FD.a),c=Math.cos(FD.a);return[dx*s-dz*c,dx*c+dz*s]};
@@ -67,7 +74,20 @@ const fieldH=(x,z)=>{const[a,b]=W.onField(x,z),u=Math.max(0,Math.abs(a)-FD.hx),v
 W.height=(x,z)=>{let h=fieldH(x,z);for(const s of ALL)h=Math.max(h,islH(s,x,z));return h};
 /* what is under the wheels */
 const gnd={y:0,kind:'sea',soft:1,run:0};
-W.ground=(x,z)=>{const h=W.height(x,z),[a,b]=W.onField(x,z);gnd.run=Math.abs(a)<FD.L/2+6&&Math.abs(b)<FD.W/2+3?1:0;const f=Math.abs(a)<FD.hx&&Math.abs(b-26)<FD.hz;gnd.soft=f&&!gnd.run&&!(b>34&&b<84&&Math.abs(a)<210)&&!(b>0&&b<40&&Math.abs(Math.abs(a)-150)<11)?1:0;gnd.kind=f?'field':h>.4?'land':'sea';gnd.y=Math.max(0,h);return gnd};
+W.ground=(x,z)=>{const h=W.height(x,z),[a,b]=W.onField(x,z);gnd.isle=null;gnd.run=Math.abs(a)<FD.L/2+6&&Math.abs(b)<FD.W/2+3?1:0;const f=Math.abs(a)<FD.hx&&Math.abs(b-26)<FD.hz;gnd.soft=f&&!gnd.run&&!(b>34&&b<84&&Math.abs(a)<210)&&!(b>0&&b<40&&Math.abs(Math.abs(a)-150)<11)?1:0;gnd.kind=f?'field':h>.4?'land':'sea';gnd.y=Math.max(0,h);
+  if(!f)for(const s of W.islands)if((s.x-x)**2+(s.z-z)**2<s.R*s.R*1.7){gnd.isle=s;const[p,q]=onStrip(s.strip,x,z);if(Math.abs(p)<s.strip.L/2+4&&Math.abs(q)<s.strip.W/2+3){gnd.run=1;gnd.soft=0}break}
+  return gnd};
+/* land from whichever end has the clearer way in */
+for(const s of W.islands){const t=s.strip,room=a=>{let m=99;for(let g=80;g<760;g+=20){const d=g+t.L/2-t.aim,x=t.x-Math.sin(a)*d,z=t.z+Math.cos(a)*d;m=Math.min(m,t.y+g*t.slope-Math.max(0,W.height(x,z))-(d>s.R*.9?11:0))}return m},p=room(t.a),q=room(t.a+Math.PI);if(q>p)t.a+=Math.PI;t.room=Math.max(p,q);t.a=Math.atan2(Math.sin(t.a),Math.cos(t.a))}
+/* ---------- solid things: buildings, trees and the big items ---------- */
+const CELL=24,cells=new Map(),cell=(i,j)=>i*4096+j;W.solids=0;
+W.solid=(x,z,hw,hd,top,r=0)=>{const o={x,z,hw,hd,top,r};W.solids++;for(let i=Math.floor((x-hw-r-8)/CELL);i<=Math.floor((x+hw+r+8)/CELL);i++)for(let j=Math.floor((z-hd-r-8)/CELL);j<=Math.floor((z+hd+r+8)/CELL);j++){const k=cell(i,j);cells.has(k)?cells.get(k).push(o):cells.set(k,[o])}};
+/* slide a round shape out of whatever it is touching */
+const out={x:0,z:0,nx:0,nz:0,hit:false};
+W.push=(x,z,r,y,slim)=>{out.hit=false;for(let n=0;n<3;n++){let any=false;for(const o of cells.get(cell(Math.floor(x/CELL),Math.floor(z/CELL)))||[]){if(y>o.top)continue;const R=(o.hw||o.r>3?r:slim)+o.r,cx=Math.max(o.x-o.hw,Math.min(o.x+o.hw,x)),cz=Math.max(o.z-o.hd,Math.min(o.z+o.hd,z));let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);if(d>=R)continue;
+      if(d<1e-4){const px=o.hw-Math.abs(x-o.x),pz=o.hd-Math.abs(z-o.z);if(px<pz){dx=Math.sign(x-o.x)||1;dz=0;x+=dx*(px+R)}else{dz=Math.sign(z-o.z)||1;dx=0;z+=dz*(pz+R)}}else{dx/=d;dz/=d;x=cx+dx*R;z=cz+dz*R}out.nx=dx;out.nz=dz;out.hit=any=true}if(!any)break}out.x=x;out.z=z;return out};
+/* the top of anything near this spot */
+W.top=(x,z)=>{let h=Math.max(0,W.height(x,z));for(const o of cells.get(cell(Math.floor(x/CELL),Math.floor(z/CELL)))||[])if(Math.abs(x-o.x)<o.hw+o.r+9&&Math.abs(z-o.z)<o.hd+o.r+9)h=Math.max(h,o.top);return h};
 
 function landMaterial(){
   const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),im=g.createImageData(256,256);
@@ -76,12 +96,13 @@ function landMaterial(){
   return new T.MeshStandardMaterial({vertexColors:true,map:t,roughness:.95,envMapIntensity:.55})}
 function buildLand(scene){
   const mat=landMaterial(),col=new T.Color(),sand=new T.Color('#cbb48c'),wet=new T.Color('#8f7c60'),gr=new T.Color('#5d7340'),gr2=new T.Color('#3c5632'),rock=new T.Color('#77695e');
-  for(const s of ALL){const n=s.wild?56:88,L=s.R*3,g=new T.PlaneGeometry(L,L,n,n);g.rotateX(-Math.PI/2);
+  for(const s of ALL){const n=s.wild?56:s.strip?136:88,L=s.R*3,g=new T.PlaneGeometry(L,L,n,n);g.rotateX(-Math.PI/2);
     const p=g.attributes.position,c=new Float32Array(p.count*3),uv=g.attributes.uv;
     for(let i=0;i<p.count;i++){const x=p.getX(i)+s.x,z=p.getZ(i)+s.z,h=islH(s,x,z);p.setXYZ(i,x,h,z);uv.setXY(i,x/14,z/14)}
     g.computeVertexNormals();const N=g.attributes.normal;
     for(let i=0;i<p.count;i++){const h=p.getY(i),x=p.getX(i),z=p.getZ(i);
       col.copy(wet).lerp(sand,smooth(-.6,1.2,h)).lerp(gr,smooth(2.6,4.6,h+2*fbm(x*.05,z*.05))).lerp(gr2,smooth(9,26,h)*.8+.35*fbm(x*.02,z*.02)*smooth(4,6,h)).lerp(rock,smooth(.80,.66,N.getY(i))*smooth(3,8,h));
+      if(s.strip){const[a,b]=onStrip(s.strip,x,z),q=W.path(s,x,z)*smooth(1.5,3,h);col.lerp(sand,q*.75);if(Math.abs(a)<s.strip.L/2+6&&Math.abs(b)<s.strip.W/2+4)col.set(Math.floor((a+400)/16)%2?'#7f9450':'#8fa35c')}
       c[i*3]=col.r;c[i*3+1]=col.g;c[i*3+2]=col.b}
     g.setAttribute('color',new T.BufferAttribute(c,3));
     const m=new T.Mesh(g,mat);m.receiveShadow=true;m.castShadow=true;scene.add(m)}
@@ -171,7 +192,7 @@ function buildTrees(scene){
   const leaf=new T.MeshStandardMaterial({map:lt,alphaTest:.45,side:T.DoubleSide,roughness:.75,envMapIntensity:.5});
   /* translucent leaves: sunlight from behind glows through, yellow-green */
   leaf.onBeforeCompile=s=>{s.uniforms.uSunV={value:W.sunView};
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uSunV;')
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uSunV;').replace('#include <clipping_planes_fragment>','if(length(vViewPosition)<15.+7.*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))discard;')
       .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;')
       .replace('#include <opaque_fragment>',`float thru=pow(clamp(dot(-normalize(vViewPosition),uSunV),0.,1.),2.)+.25*max(-dot(normal,uSunV),0.);
         outgoingLight+=diffuseColor.rgb*vec3(1.35,1.0,.34)*thru*.8;\n#include <opaque_fragment>`)};
@@ -179,8 +200,9 @@ function buildTrees(scene){
   for(const s of ALL){const n=s.wild?230:250;let tries=0,ok=0;
     while(ok<n&&tries++<n*14){const a=R()*6.283,d=Math.sqrt(R())*s.R*.98,x=s.x+Math.cos(a)*d,z=s.z+Math.sin(a)*d;
       if(!s.wild&&d<s.R*.50&&!(d>s.R*.40&&R()<.4))continue;const h=W.height(x,z);if(h<3.4||fbm(x*.02+5,z*.02)<.30)continue;
-      if((W.clear||[]).some(q=>(q[0]-x)**2+(q[1]-z)**2<q[2]*q[2]))continue;const k=R()<.4?0:R()<.6?1:2;spots[k].push([x,h-.3,z,(.50+R()*.36),R()*6.28,cols[R()<.07?5+(R()*2|0):R()*5|0]]);ok++}}
+      if(s.strip){const[p,q]=onStrip(s.strip,x,z);if(Math.abs(q)<19||W.path(s,x,z)>0)continue}if((W.clear||[]).some(q=>(q[0]-x)**2+(q[1]-z)**2<q[2]*q[2]))continue;const k=R()<.4?0:R()<.6?1:2;spots[k].push([x,h-.3,z,(.50+R()*.36),R()*6.28,cols[R()<.07?5+(R()*2|0):R()*5|0]]);ok++}}
   const ab=W.islands[0];spots[0].push([ab.x+34,W.height(ab.x+34,ab.z+30)-.4,ab.z+30,1.5,1,'#56773a']);   // one big rain tree by the flats
+  for(const L of spots)for(const t of L)W.solid(t[0],t[2],0,0,t[1]+11*t[3],.9);
   const M=new T.Matrix4(),q=new T.Quaternion(),c=new T.Color();
   kinds.forEach((k,i)=>{const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:lt,alphaTest:.45});
     for(const s0 of ALL){const L=spots[i].filter(s=>{let b=null,bd=1e9;for(const q0 of ALL){const d=(q0.x-s[0])**2+(q0.z-s[2])**2;if(d<bd){bd=d;b=q0}}return b===s0});if(!L.length)continue;
@@ -235,6 +257,7 @@ function landmarks(){
   /* the lighthouse in the middle: lighthouse and dish */
   s=LIGHT;for(let i=0;i<8;i++)cyl(s,0,i*5,0,11-i*.62,5,11-i*.62,i%2?'#ff5f4a':'#fffaf0');cyl(s,0,40,0,10,1,10,'#fff');put('glass',s,0,41,0,5,5,5,'#ffe27a');cone(s,0,46,0,9,5,9,'#ff5f4a');W.lampAt=[s.x,s.y0+43.5,s.z];
   block(s,40,0,10,16,8,16,'#fff8ec');block(s,40,8,10,18,1,18,'#2f9fd6');W.dishAt=[s.x+40,s.y0+9,s.z+10];for(let y=0;y<9;y++)block(s,-38,y*5,8,3.6-y*.34,5,3.6-y*.34,y%2?'#ff5f4a':'#fff')}
+function solidKit(){for(const k of['box','cyl','cone','ball'])for(const b of kit[k]){const lo=k==='ball'?b[1]:b[1]-b[4]/2,hi=k==='ball'?b[1]+b[4]/2:b[1]+b[4]/2,g=Math.max(0,W.height(b[0],b[2]));if(lo-g>4.6||hi-g<1.7)continue;const t=b[7]?Math.max(b[3],b[5])*.5:0;W.solid(b[0],b[2],t||b[3]/2,t||b[5]/2,hi)}}
 function flushKit(scene){
   const geo={box:new T.BoxGeometry(1,1,1),glass:new T.BoxGeometry(1,1,1),lamp:new T.IcosahedronGeometry(1,1),cyl:new T.CylinderGeometry(.5,.5,1,36),cone:new T.ConeGeometry(.5,1,20),ball:new T.SphereGeometry(.5,24,12,0,6.284,0,1.571)};
   const M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),c=new T.Color();W.boxCount=0;
@@ -286,7 +309,7 @@ function buildTraffic(scene){const mk=()=>{const g=Aircraft.build(false,true);sc
   W.boats=[];for(let i=0;i<9;i++){const g=new T.Group(),h=new T.Mesh(hull,new T.MeshStandardMaterial({color:'#fff'})),s=new T.Mesh(sail,new T.MeshStandardMaterial({color:'#e9e4da',side:T.DoubleSide}));s.castShadow=true;g.add(h,s);g.userData={r:560+(i%5)*190,p:i*1.7,v:(i%2?1:-1)*(.004+.002*(i%3))};scene.add(g);W.boats.push(g)}}
 
 W.build=function(scene){
-  W.sunView=new T.Vector3();scene.add(W.sky=W.skyMesh(true));window.Items&&Items.plan();buildLand(scene);W.sea=buildSea(scene);buildTrees(scene);landmarks();flushKit(scene);buildClouds(scene);buildTraffic(scene);window.Items&&Items.build(scene)};
+  W.sunView=new T.Vector3();scene.add(W.sky=W.skyMesh(true));window.Items&&Items.plan();buildLand(scene);W.sea=buildSea(scene);buildTrees(scene);landmarks();solidKit();flushKit(scene);buildClouds(scene);buildTraffic(scene);window.Items&&Items.build(scene)};
 W.update=function(cam,dt){const t=W.time.value;
   W.sky.position.copy(cam.position);W.sea.position.set(cam.position.x,0,cam.position.z);W.sunView.copy(W.sun).transformDirection(cam.matrixWorldInverse);W.updateClouds(cam.position,dt);
   for(const g of W.groves){const d=Math.hypot(g.x-cam.position.x,g.z-cam.position.z);g.a.visible=d<700}        // trunks are too small to see further away

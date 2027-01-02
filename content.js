@@ -9,6 +9,16 @@ window.SITE = {
   linkedin: "https://www.linkedin.com/in/kaetlyn-nanthagopal-85512031b",
   showDraftNotes: false,
 
+  // The line that shows when you drive up to something on an island. Keep them in this order.
+  islandSigns: {
+    about: ["Portfolio licence", "Suitcase: I like travelling", "Books: I like reading", "Paints: I like arts and crafts", "Laptop: I like vibe-coding", "Pilot’s headset"],
+    skills: ["Certificates", "Microcontroller: my Arduino projects", "Logic chip: digital electronics", "Soldering iron and solder", "Tools: avionics maintenance practices", "Multimeter: analogue electronics", "Set square and pencil: CAD and design"],
+    projects: ["RC plane design", "Fox phone holder: where it all began", "Hydraulic robot arm, made from cardboard and syringes", "Blind Match: a game made from logic chips", "Foam glider", "DriveSafe Assist", "Red Planet Outpost"],
+    experience: ["The maintenance dashboard I built at SATS", "Meal tray: SATS Food Solutions", "Tuk-tuk: 22 weeks in Thailand", "Gears and spanner: maintenance", "Clipboard: writing Work Instructions", "Serving tray: hotel banquets", "Parcels: warehouse work"],
+    activities: ["Drone: teaching families to fly", "Netball: National School Games", "Medals: Sports Day", "Megaphone: student leadership", "Pilot’s cap: Singapore Youth Flying Club", "Booth: NP Open House"],
+    goals: ["Graduation cap: a degree in aerospace engineering", "Navigation satellite: what if its signal is lost?", "Compass: finding the way", "Globe: meeting students from around the world", "Trondheim: ISFiT 2027", "Telescope: always more to learn"],
+  },
+
   /* ================= CHAPTER 1 ================= */
   about: {
     button: "About me",

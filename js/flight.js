@@ -62,15 +62,15 @@ function sub(s,c,dt,ground){
 
 /* Where you are compared with the runway: metres to the threshold, metres right of the centreline, metres above the 3.5 degree path */
 Sim.SLOPE=3.5*Math.PI/180;
-Sim.approach=(s,f)=>{const dx=s.pos.x-f.x,dz=s.pos.z-f.z,al=dx*Math.sin(f.a)-dz*Math.cos(f.a),x=dx*Math.cos(f.a)+dz*Math.sin(f.a),h=s.pos.y-f.y-1.25,aim=-f.L/2+75,go=aim-al;return{al,x,h,to:-f.L/2-al,go,off:h-Math.max(0,go)*Math.tan(Sim.SLOPE),turn:Math.atan2(Math.sin(f.a-s.heading),Math.cos(f.a-s.heading))}};
+Sim.approach=(s,f)=>{const dx=s.pos.x-f.x,dz=s.pos.z-f.z,al=dx*Math.sin(f.a)-dz*Math.cos(f.a),x=dx*Math.cos(f.a)+dz*Math.sin(f.a),h=s.pos.y-f.y-1.25,aim=-f.L/2+(f.aim||75),go=aim-al;return{al,x,h,to:-f.L/2-al,go,off:h-Math.max(0,go)*(f.slope||Math.tan(Sim.SLOPE)),turn:Math.atan2(Math.sin(f.a-s.heading),Math.cos(f.a-s.heading))}};
 /* an autoland that moves the same stick, throttle, flaps and brakes you do */
 Sim.autoland=function(s,f,c,dt){const r=Sim.approach(s,f),kt=s.tas*Sim.KT,m=s.auto||(s.auto={ip:0,it:s.thr,t:0});m.t+=dt;
   s.gearSet=1;if(r.go<1500)s.flapSet=Math.max(s.flapSet,2);if(r.go<950)s.flapSet=3;
   const gs=Math.hypot(s.vel.x,s.vel.z);
-  if(s.ground){s.thr=damp(s.thr,0,6,dt);c.y=clamp((.03-s.pitch)*3,0,.25);c.x=0;c.r=clamp((r.turn*2.6-clamp(r.x*.045,-.25,.25)*2.2+s.w.y*.9),-1,1);s.brake=s.wheels===3&&r.al>-160?.55:0;return}
+  if(s.ground){s.thr=damp(s.thr,0,6,dt);c.y=clamp((.03-s.pitch)*3,0,.25);c.x=0;c.r=clamp((r.turn*2.6-clamp(r.x*.045,-.25,.25)*2.2+s.w.y*.9),-1,1);s.brake=f.slope?(s.wheels>1?1:0):s.wheels===3&&r.al>-160?.55:0;return}
   const track=Math.atan2(s.vel.x,-s.vel.z),te=Math.atan2(Math.sin(f.a-track),Math.cos(f.a-track)),hc=te-clamp(r.x*.011,-.5,.5),low=r.h<7,bk=clamp(hc*1.5,low?-.1:-.42,low?.1:.42);
   c.x=clamp((bk-s.bank)*2.4+s.w.z*.55,-1,1);c.r=clamp(-s.beta*-1.2+(low?r.turn*1.5:0),-.6,.6);
-  const flare=r.h<7.5&&r.go<260,want=flare?-(.28+r.h*.27):-gs*Math.tan(Sim.SLOPE)*(r.go>0?1:1)-clamp(r.off*.16,-2.2,2.2),e=want-s.vel.y;m.ip=clamp(m.ip+e*dt*(flare?.10:.025),-.25,.25);
+  const flare=r.h<(f.slope?9:7.5)&&r.go<260,want=flare?-(.28+r.h*.27):-gs*(f.slope||Math.tan(Sim.SLOPE))-clamp(r.off*.16,-2.2,2.2),e=want-s.vel.y;m.ip=clamp(m.ip+e*dt*(flare?.10:.025),-.25,.25);
   const pt=clamp(s.pitch+(0),-1,1),goal=clamp(m.ip+e*(flare?.07:.045)+(flare?.075:0),-.16,.17);c.y=clamp((goal-pt)*3.4-s.w.x*1.5,-.8,.9);
   const vt=flare?0:r.go<950?60:72;if(flare)s.thr=damp(s.thr,0,1.6,dt);else{const ev=vt-kt;m.it=clamp(m.it+ev*dt*.005,0,1);s.thr=damp(s.thr,clamp(m.it+ev*.035,0,1),2,dt)}s.brake=0};
 })();
