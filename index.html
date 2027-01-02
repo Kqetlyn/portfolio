@@ -7,12 +7,12 @@
 <meta property="og:title" content="Kaetlyn Nanthagopal, aerospace engineering portfolio">
 <meta property="og:description" content="Projects, internship, skills and goals, told from the flight deck.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header id="top">
   <div id="who"><h1></h1><p></p></div>
-  <div id="tools"><button id="cam" type="button">Exterior view</button><button id="help" type="button" aria-expanded="false" aria-controls="howto">Controls</button><button id="begin" type="button">Start reading</button></div>
+  <div id="tools"><button id="fly" type="button">Fly and land</button><button id="cam" type="button">Exterior view</button><button id="help" type="button" aria-expanded="false" aria-controls="howto">Controls</button><button id="begin" type="button">Start reading</button></div>
 </header>
 
 <main id="stage">
@@ -22,10 +22,25 @@
     <dl>
       <dt>Read</dt><dd>Choose a chapter below, or a label on an island. Keep scrolling and the aircraft flies to the next one.</dd>
       <dt>Look around</dt><dd>Drag the view.</dd>
-      <dt>Fly it yourself</dt><dd>Arrow keys or W A S D. The autopilot takes over after five seconds.</dd>
+      <dt>Fly it yourself</dt><dd>Arrow keys or W A S D steer. Down pulls the nose up.</dd>
+      <dt>Throttle</dt><dd>R more, F less. Or drag the Power lever in the cockpit.</dd>
+      <dt>Flaps and wheels</dt><dd>] and [ for flaps, G for the wheels.</dd>
+      <dt>On the runway</dt><dd>B brakes. Q and E work the rudder.</dd>
+      <dt>Practise a landing</dt><dd>Press L. P gives the aircraft back to the autopilot.</dd>
       <dt>See the aircraft</dt><dd>Press C.</dd>
     </dl>
   </div>
+  <p id="coach" role="status"></p>
+  <div id="deck" hidden>
+    <div id="opts"><button id="redo" type="button">Start the approach again</button><button id="watch" type="button">Watch an autoland</button><button id="steady" type="button">Steady hands: on</button></div>
+    <div id="pad" aria-label="Steering pad"><i id="knob"></i></div>
+    <div id="set">
+      <label for="thr">Power<input id="thr" type="range" min="0" max="100" value="60"></label>
+      <div><button id="fup" type="button" aria-label="Less flap">−</button><span>Flaps <b id="flapv">0°</b></span><button id="fdn" type="button" aria-label="More flap">+</button></div>
+      <div><button id="wheels" type="button" aria-pressed="false">Wheels <b>Up</b></button><button id="brake" type="button" aria-pressed="false">Brake</button></div>
+    </div>
+  </div>
+  <section id="result" aria-live="polite" hidden><h2></h2><p></p><div><button id="again" type="button" class="btn">Land again</button><button id="home" type="button" class="btn line">Back to the tour</button></div></section>
   <aside id="panel" aria-hidden="true" tabindex="-1" aria-label="Logbook">
     <div id="sign"><p id="title" aria-live="polite"></p><button id="shut" type="button">Close</button></div>
     <div id="body" tabindex="-1"></div>
@@ -42,12 +57,15 @@
 <div id="big" hidden><button type="button">Close</button><figure><img alt=""><figcaption></figcaption></figure></div>
 
 <!-- Your words and pictures live in content.js. You don't need to touch the files below. -->
-<script src="content.js?v=13"></script>
-<script src="vendor/three.js?v=13"></script>
-<script src="js/world.js?v=13"></script>
-<script src="js/aircraft.js?v=13"></script>
-<script src="js/stickers.js?v=13"></script>
-<script src="js/ui.js?v=13"></script>
-<script src="js/main.js?v=13"></script>
+<script src="content.js?v=14"></script>
+<script src="vendor/three.js?v=14"></script>
+<script src="js/flight.js?v=14"></script>
+<script src="js/items.js?v=14"></script>
+<script src="js/world.js?v=14"></script>
+<script src="js/aircraft.js?v=14"></script>
+<script src="js/stickers.js?v=14"></script>
+<script src="js/ui.js?v=14"></script>
+<script src="js/deck.js?v=14"></script>
+<script src="js/main.js?v=14"></script>
 </body>
 </html>

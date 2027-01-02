@@ -60,7 +60,14 @@ function islH(s,x,z){
   h+=b*s.hh*(.7+.6*fbm(x*.03,z*.03));
   const pad=s.wild?1:smooth(.34,.55,d/s.R);
   return h+(r<1?(fbm(x*.045+s.seed,z*.045)-.4)*7*pad*smooth(1,.7,r):0)}
-W.height=(x,z)=>{let h=-30;for(const s of ALL)h=Math.max(h,islH(s,x,z));return h};
+/* the airfield: a long strip of reclaimed land between the islands. a is the heading you land on */
+const FD=W.field={x:171,z:437,y:3.2,L:700,W:30,hx:395,hz:72,a:4.339};
+W.onField=(x,z)=>{const dx=x-FD.x,dz=z-FD.z,s=Math.sin(FD.a),c=Math.cos(FD.a);return[dx*s-dz*c,dx*c+dz*s]};
+const fieldH=(x,z)=>{const[a,b]=W.onField(x,z),u=Math.max(0,Math.abs(a)-FD.hx),v=Math.max(0,Math.abs(b-26)-FD.hz),d=Math.hypot(u,v);return d?Math.max(-30,FD.y-d*.34):FD.y};
+W.height=(x,z)=>{let h=fieldH(x,z);for(const s of ALL)h=Math.max(h,islH(s,x,z));return h};
+/* what is under the wheels */
+const gnd={y:0,kind:'sea',soft:1,run:0};
+W.ground=(x,z)=>{const h=W.height(x,z),[a,b]=W.onField(x,z);gnd.run=Math.abs(a)<FD.L/2+6&&Math.abs(b)<FD.W/2+3?1:0;const f=Math.abs(a)<FD.hx&&Math.abs(b-26)<FD.hz;gnd.soft=f&&!gnd.run&&!(b>34&&b<84&&Math.abs(a)<210)&&!(b>0&&b<40&&Math.abs(Math.abs(a)-150)<11)?1:0;gnd.kind=f?'field':h>.4?'land':'sea';gnd.y=Math.max(0,h);return gnd};
 
 function landMaterial(){
   const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),im=g.createImageData(256,256);
@@ -78,6 +85,12 @@ function buildLand(scene){
       c[i*3]=col.r;c[i*3+1]=col.g;c[i*3+2]=col.b}
     g.setAttribute('color',new T.BufferAttribute(c,3));
     const m=new T.Mesh(g,mat);m.receiveShadow=true;m.castShadow=true;scene.add(m)}
+  /* the airfield's grass and its rock edge */
+  {const g=new T.PlaneGeometry((FD.hx+30)*2,(FD.hz+30)*2,110,44);g.rotateX(-Math.PI/2);const p=g.attributes.position,c=new Float32Array(p.count*3),uv=g.attributes.uv,S=Math.sin(FD.a),C=Math.cos(FD.a);
+    for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getZ(i)+26,x=FD.x+a*S+b*C,z=FD.z-a*C+b*S,e=Math.max(Math.abs(a)-FD.hx,Math.abs(b-26)-FD.hz),h=Math.max(-8,FD.y-.06-Math.max(0,e)*.34+(e>0?1.1*(noise(x*.4,z*.4)-.5):0));p.setXYZ(i,x,h,z);uv.setXY(i,x/14,z/14);
+      const q=noise(x*.03,z*.03);e>1?col.set('#6f675e').lerp(wet,.3+.5*noise(x*.3,z*.3)):col.copy(gr).lerp(gr2,q*.55).lerp(sand,Math.max(0,noise(x*.012+4,z*.05)-.55)*.7);c[i*3]=col.r;c[i*3+1]=col.g;c[i*3+2]=col.b}
+    const ix=g.index;g.setAttribute('color',new T.BufferAttribute(c,3));g.computeVertexNormals();if(g.attributes.normal.getY(60*111+50)<0){const A=ix.array;for(let i=0;i<A.length;i+=3){const t=A[i];A[i]=A[i+1];A[i+1]=t}g.computeVertexNormals()}
+    const m=new T.Mesh(g,mat);m.receiveShadow=true;scene.add(m)}
 }
 /* ---------- the sea: depth colour, caustics in the shallows, foam, sun glitter ---------- */
 function buildSea(scene){
@@ -166,7 +179,7 @@ function buildTrees(scene){
   for(const s of ALL){const n=s.wild?230:250;let tries=0,ok=0;
     while(ok<n&&tries++<n*14){const a=R()*6.283,d=Math.sqrt(R())*s.R*.98,x=s.x+Math.cos(a)*d,z=s.z+Math.sin(a)*d;
       if(!s.wild&&d<s.R*.50&&!(d>s.R*.40&&R()<.4))continue;const h=W.height(x,z);if(h<3.4||fbm(x*.02+5,z*.02)<.30)continue;
-      const k=R()<.4?0:R()<.6?1:2;spots[k].push([x,h-.3,z,(.50+R()*.36),R()*6.28,cols[R()<.07?5+(R()*2|0):R()*5|0]]);ok++}}
+      if((W.clear||[]).some(q=>(q[0]-x)**2+(q[1]-z)**2<q[2]*q[2]))continue;const k=R()<.4?0:R()<.6?1:2;spots[k].push([x,h-.3,z,(.50+R()*.36),R()*6.28,cols[R()<.07?5+(R()*2|0):R()*5|0]]);ok++}}
   const ab=W.islands[0];spots[0].push([ab.x+34,W.height(ab.x+34,ab.z+30)-.4,ab.z+30,1.5,1,'#56773a']);   // one big rain tree by the flats
   const M=new T.Matrix4(),q=new T.Quaternion(),c=new T.Color();
   kinds.forEach((k,i)=>{const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:lt,alphaTest:.45});
@@ -267,16 +280,17 @@ function buildClouds(scene){
       ord.sort((i,j)=>D[j]-D[i]);let m=0;for(let k=0;k<ord.length;k++){const p=P[ord[k]];if(share<1&&ord[k]%5>=share*5)continue;const K=m++;A.setXYZW(K,p[6],p[1],p[7],share<1?p[3]*1.18:p[3]);B.setXY(K,p[4],p[5])}g.instanceCount=m;A.needsUpdate=B.needsUpdate=true}}}
 
 /* ---------- little aircraft sharing the sky, and boats ---------- */
-function buildTraffic(scene){const mk=()=>{const g=Aircraft.build(false);scene.add(g.group);return g};
+function buildTraffic(scene){const mk=()=>{const g=Aircraft.build(false,true);scene.add(g.group);return g};
   W.traffic=[{a:mk('#2f9fd6'),r:520,h:205,v:.085,p:1},{a:mk('#ffbf1f'),r:1420,h:190,v:-.03,p:3.4},{a:mk('#35b58d'),r:700,h:250,v:-.06,p:5}];
   const hull=new T.ConeGeometry(2.4,12,4);hull.rotateX(Math.PI/2);hull.scale(1,.5,1);const sail=new T.BufferGeometry();sail.setAttribute('position',new T.Float32BufferAttribute([0,1,-4,0,16,0,0,1,5],3));sail.computeVertexNormals();
   W.boats=[];for(let i=0;i<9;i++){const g=new T.Group(),h=new T.Mesh(hull,new T.MeshStandardMaterial({color:'#fff'})),s=new T.Mesh(sail,new T.MeshStandardMaterial({color:'#e9e4da',side:T.DoubleSide}));s.castShadow=true;g.add(h,s);g.userData={r:560+(i%5)*190,p:i*1.7,v:(i%2?1:-1)*(.004+.002*(i%3))};scene.add(g);W.boats.push(g)}}
 
 W.build=function(scene){
-  W.sunView=new T.Vector3();scene.add(W.sky=W.skyMesh(true));buildLand(scene);W.sea=buildSea(scene);buildTrees(scene);landmarks();flushKit(scene);buildClouds(scene);buildTraffic(scene)};
+  W.sunView=new T.Vector3();scene.add(W.sky=W.skyMesh(true));window.Items&&Items.plan();buildLand(scene);W.sea=buildSea(scene);buildTrees(scene);landmarks();flushKit(scene);buildClouds(scene);buildTraffic(scene);window.Items&&Items.build(scene)};
 W.update=function(cam,dt){const t=W.time.value;
   W.sky.position.copy(cam.position);W.sea.position.set(cam.position.x,0,cam.position.z);W.sunView.copy(W.sun).transformDirection(cam.matrixWorldInverse);W.updateClouds(cam.position,dt);
   for(const g of W.groves){const d=Math.hypot(g.x-cam.position.x,g.z-cam.position.z);g.a.visible=d<700}        // trunks are too small to see further away
+  window.Items&&Items.update(cam,dt,t);
   W.dish.rotation.y=t*.25;W.beam.rotation.y=t*.7;
   for(const o of W.traffic){const a=o.p+t*o.v,g=o.a.group,d=Math.sign(o.v);g.position.set(Math.sin(a)*o.r,o.h+Math.sin(t*.3+o.p)*6,-Math.cos(a)*o.r);g.rotation.set(0,-(a+d*Math.PI/2),-d*.25,'YXZ');o.a.prop.rotation.z+=dt*40}
   for(const b of W.boats){const u=b.userData,a=u.p+t*u.v;b.position.set(Math.sin(a)*u.r,.4+Math.sin(t+u.p)*.3,-Math.cos(a)*u.r);b.visible=W.height(b.position.x,b.position.z)<-4;b.rotation.y=-(a+Math.sign(u.v)*Math.PI/2);b.rotation.z=Math.sin(t*.8+u.p)*.06}};

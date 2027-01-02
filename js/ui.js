@@ -94,4 +94,5 @@ setTimeout(()=>{if(!root.classList.contains('on')&&!current&&at<0)go(KEYS[0])},9
 $('#who h1').textContent=S.name;$('#who p').textContent=S.role;
 const marks={};if(beganAt>=0)$('#marks').append(marks.fox=el('button',{type:'button',class:'foxtag',tabindex:'-1','aria-label':began.label+': '+began.project,onclick:()=>window.Flight&&Flight.fox(),html:'<b></b><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M12 3c14 3 17 15 11 34M12 27l11 12 10-13"/></svg>'})),marks.fox.firstChild.textContent=began.label;$('#signs').append(el('i',{class:'flyer',html:K.mark,'aria-hidden':'true'}));
 KEYS.forEach((k,i)=>{$('#signs').append(el('button',{type:'button','data-k':k,onclick:()=>go(k)},S[k].button));$('#marks').append(marks[k]=el('button',{type:'button',class:'mark',tabindex:'-1',onclick:()=>go(k)},el('span',{},S[k].button),el('small')))});
+$('#marks').append(marks.field=el('button',{type:'button',class:'mark',tabindex:'-1','aria-label':'Airfield: practise a landing',onclick:()=>window.Flight&&Flight.approach(false)},el('span',{},'Airfield'),el('small')));
 })();
