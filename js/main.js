@@ -197,7 +197,7 @@ async function start(){
   if(Q.has('t'))Flight.info=renderer.info,Flight.skip=n=>{for(let i=0;i<n*30;i++){now+=1/30;World.time.value=now;fly(1/30);lens(1/30);aim(1/30)}};
   let last=performance.now(),sum=0,cnt=0,n=0;const shotT=Q.has('t')?+Q.get('t'):null;
   if(shotT!=null){for(let i=0;i<shotT*30;i++){now+=1/30;World.time.value=now;fly(1/30);aim(1/30);lens(1/30)}}
-  function frame(t){requestAnimationFrame(frame);if(Flight.paused||document.hidden){last=t;return}if(active&&f.mode==='orbit'&&t-last<30)return;const raw=Math.max(.001,(t-last)/1000);last=t;const dt=Math.min(raw,.05);now+=dt;World.time.value=now;fly(dt);lens(dt);aim(dt);draw(dt);labels();if(n%6===0)UI.data(f);
+  function frame(t){requestAnimationFrame(frame);if(Flight.paused||document.hidden){last=t;return}if(active&&f.mode==='orbit'&&t-last<30)return;const raw=Math.max(.001,(t-last)/1000);last=t;const dt=Math.min(raw,f.mode==='hand'?.12:.05);now+=dt;World.time.value=now;fly(dt);lens(dt);aim(dt);draw(dt);labels();if(n%6===0)UI.data(f);
     if(n===2){document.documentElement.classList.add('on');UI.ready()}
     if(++n>40&&raw<.4){sum+=raw;if(++cnt>=45){const fps=cnt/sum;sum=cnt=0;if(fps<36&&tier<4&&!Q.has('q')){tier++;quality();n=20}}}}
   requestAnimationFrame(frame)}
